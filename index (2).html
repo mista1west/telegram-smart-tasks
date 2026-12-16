@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    /* --- ОБНОВЛЕННАЯ ПАЛИТРА И ШРИФТЫ --- */
+    :root {
+      --bg-color: #f0f4f8;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --accent-color: #10b981; /* Изумрудный */
+      --accent-hover: #059669;
+      --btn-bg: #e2e8f0;
+      --btn-hover: #cbd5e1;
+      --border-color: #e2e8f0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    
+    h2 {
+      font-size: 20px;
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    /* --- ПОЛЕ ВВОДА И КНОПКИ --- */
+    .add {
+      display: flex;
+      gap: 12px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      font-size: 16px;
+      transition: border-color 0.2s ease, outline 0.2s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent-color);
+      outline: 3px solid rgba(16, 185, 129, 0.15);
+    }
+
+    button {
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      /* Тот самый эффект быстрого отклика */
+      user-select: none; 
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 0 0 rgba(0,0,0,0);
+    }
+
+    /* Главная кнопка "Добавить" - делаем цветной */
+    .add button {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .add button:hover {
+      background: var(--accent-hover);
+    }
+
+    /* --- СПИСОК ПРИВЫЧЕК --- */
+    .habit {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color 0.2s ease;
+    }
+
+    .habit:last-child {
+      border-bottom: none;
+    }
+
+    .habit span {
+      font-size: 16px;
+      transition: color 0.3s ease, opacity 0.3s ease;
+    }
+
+    .habit button {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border-radius: 50%; /* Круглые кнопки */
+      background: var(--bg-color);
+    }
+
+    .habit button:hover {
+      background: #d1d9e6;
+    }
+
+    /* Выполненная привычка */
+    .done {
+      text-decoration: line-through;
+      opacity: 0.4;
+      color: var(--text-muted);
+    }
+
+    /* Огонек (стрик) */
+    .streak {
+      color: #f97316; /* Более мягкий оранжевый */
+      font-weight: 700;
+      margin-left: 8px;
+      font-size: 14px;
+      background: #fff7ed;
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid #ffedd5;
+      animation: popIn 0.3s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* --- БЛОК AI --- */
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      box-sizing: border-box;
+      padding: 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      font-family: inherit;
+      font-size: 15px;
+      resize: vertical;
+      transition: border-color 0.2s ease;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--accent-color);
+    }
+
+    #progress {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>🔥 Smart Tracker</h1>
+    <p id="progress">Загружаем...</p>
+  </div>
+
+  <div class="card add">
+    <input id="habitName" placeholder="Новая привычка или задача" onkeypress="if(event.key === 'Enter') addHabit()">
+    <button onclick="addHabit()">+ Добавить</button>
+  </div>
+
+  <div class="card">
+    <h2>Сегодня</h2>
+    <div id="habits"></div>
+  </div>
+
+  <div class="card">
+    <h2>🤖 Экспорт для AI</h2>
+    <button onclick="makeAIExport()">Подготовить анализ</button>
+    <br><br>
+    <textarea id="aiText" placeholder="Здесь появятся данные для AI"></textarea>
+  </div>
+
+<script>
+
+function loadHabits() {
+  google.script.run
+    .withSuccessHandler(renderHabits)
+    .withFailureHandler(showError)
+    .getHabits();
+}
+
+function renderHabits(habits) {
+  const box = document.getElementById('habits');
+  box.innerHTML = '';
+
+  let completed = 0;
+
+  habits.forEach((habit) => {
+    if (habit.done) completed++;
+
+    const row = document.createElement('div');
+    row.className = 'habit';
+
+    // Кнопка-кружок
+    const button = document.createElement('button');
+    button.textContent = habit.done ? '✅' : '⬜';
+
+    button.onclick = () => {
+      // Мгновенная визуальная реакция (оптимистичный UI)
+      button.style.transform = 'scale(0.9)';
+      setTimeout(() => button.style.transform = 'scale(1)', 100);
+
+      google.script.run
+        .withSuccessHandler(renderHabits)
+        .withFailureHandler(showError)
+        .toggleHabit(habit.id);
+    };
+
+    const text = document.createElement('span');
+    text.textContent = habit.name;
+
+    if (habit.done) {
+      text.className = 'done';
+    }
+
+    let streakSpan = null;
+    if (habit.streak && habit.streak > 0) {
+      streakSpan = document.createElement('span');
+      streakSpan.className = 'streak';
+      streakSpan.textContent = `🔥 ${habit.streak}`;
+    }
+
+    row.appendChild(button);
+    row.appendChild(text);
+    
+    if (streakSpan) {
+      row.appendChild(streakSpan);
+    }
+    
+    box.appendChild(row);
+  });
+
+  document.getElementById('progress').textContent =
+    `Сегодня: ${completed} / ${habits.length}`;
+}
+
+function addHabit() {
+  const input = document.getElementById('habitName');
+  const name = input.value.trim();
+
+  if (!name) return;
+
+  google.script.run
+    .withSuccessHandler((habits) => {
+      input.value = '';
+      renderHabits(habits);
+    })
+    .withFailureHandler(showError)
+    .addHabit(name);
+}
+
+function makeAIExport() {
+  google.script.run
+    .withSuccessHandler((text) => {
+      document.getElementById('aiText').value = text;
+    })
+    .withFailureHandler(showError)
+    .exportForAI();
+}
+
+function showError(error) {
+  alert('Ошибка: ' + error.message);
+}
+
+loadHabits();
+
+</script>
+</body>
+</html>
